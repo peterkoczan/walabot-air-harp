@@ -1,0 +1,56 @@
+:root {
+  --bg: #0f1115;
+  --fg: #d8dde6;
+  --muted: #7a8294;
+  --accent: #6cb6ff;
+  --warn: #ffb86b;
+  --err: #ff6b6b;
+  --ok: #7fd181;
+  --border: #1c2230;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.45;
+}
+header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+header h1 { margin: 0; font-size: 1.25rem; }
+.sub { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.85rem; }
+main { padding: 1rem 1.5rem; display: grid; gap: 1.5rem; }
+h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 0.5rem; }
+table.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+table.grid th, table.grid td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+table.grid th { color: var(--muted); font-weight: 500; }
+table.grid td code { color: var(--accent); }
+.spec { font-family: ui-monospace, monospace; }
+.empty { color: var(--muted); font-style: italic; }
+.status-queued { color: var(--muted); }
+.status-dispatched, .status-running { color: var(--accent); }
+.status-succeeded { color: var(--ok); }
+.status-failed, .status-refused_out_of_scope { color: var(--err); }
+.status-cancelled { color: var(--warn); }
+.scope {
+  background: #0a0d12;
+  border: 1px solid var(--border);
+  padding: 0.8rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  overflow-x: auto;
+}
+.hint { color: var(--muted); font-size: 0.85rem; }
+footer { padding: 1rem 1.5rem; color: var(--muted); border-top: 1px solid var(--border); }
+code { background: #0a0d12; padding: 1px 4px; border-radius: 3px; }

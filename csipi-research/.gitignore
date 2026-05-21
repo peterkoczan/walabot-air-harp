@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+csipi_research.egg-info/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+dist/
+build/
+data/
+logs/
+*.log
+# never commit a real scope file — only the example
+config/scope.local.yml
