@@ -1,0 +1,24 @@
+[Unit]
+Description=csipi-mcp (MCP server on csipi)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/csipi-mcp
+EnvironmentFile=/home/pi/csipi-mcp/.env
+ExecStart=/home/pi/csipi-mcp/.venv/bin/python -m csipi_mcp
+Restart=on-failure
+RestartSec=5
+
+# Light hardening — server only needs to write to its download dir.
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pi/csipi-mcp-downloads /home/pi/.cache/ms-playwright /tmp
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

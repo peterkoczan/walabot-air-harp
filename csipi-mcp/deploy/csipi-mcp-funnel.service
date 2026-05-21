@@ -1,0 +1,16 @@
+[Unit]
+Description=Tailscale Funnel for csipi-mcp
+After=network-online.target tailscaled.service csipi-mcp.service
+Requires=tailscaled.service
+Wants=csipi-mcp.service
+
+[Service]
+Type=simple
+# Funnel terminates TLS on 443 and forwards to the MCP server on localhost.
+# Funnel only accepts ports 443, 8443, or 10000 on the public side.
+ExecStart=/usr/bin/tailscale funnel --https=443 http://127.0.0.1:8000
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
