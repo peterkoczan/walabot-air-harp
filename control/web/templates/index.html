@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>csipi-research</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://unpkg.com/htmx.org@2.0.3" integrity="sha384-0895/pl2MU10Hqc6jd4RvrthNlDiE9U1tWmX7WRESftEDRosgxNsQG/Ze9YMRzHq" crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+  <h1>csipi-research</h1>
+  <p class="sub">authorized-only research orchestrator</p>
+</header>
+
+<main>
+  <section>
+    <h2>Workers</h2>
+    <div hx-get="/ui/workers" hx-trigger="load, every 5s" hx-swap="innerHTML">
+      loading…
+    </div>
+  </section>
+
+  <section>
+    <h2>Jobs</h2>
+    <div hx-get="/ui/jobs" hx-trigger="load, every 3s" hx-swap="innerHTML">
+      loading…
+    </div>
+  </section>
+
+  <section>
+    <h2>Scope</h2>
+    <pre class="scope">{{ scope | tojson(indent=2) }}</pre>
+    <p class="hint">
+      Any job whose target falls outside this scope is refused at submission.
+      Edit <code>config/scope.local.yml</code> on the control node and POST to
+      <code>/api/scope/reload</code> with the operator token to apply.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <small>job submission is API-only — see <code>docs/INSTALL.md</code> for examples.</small>
+</footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# csipi-research scope declaration
+#
+# THIS FILE GATES EVERY JOB. Anything you don't list here, the orchestrator
+# refuses. Copy to scope.local.yml on your control node and edit there.
+#
+# Rule of thumb: list ONLY networks/devices/services that you personally own
+# or have written authorization to test. Document the authorization in
+# docs/AUTHORIZATION.md.
+
+# CIDR ranges you own. Used for network_scan jobs.
+networks:
+  # - 192.168.1.0/24   # home LAN
+  # - 10.42.0.0/16     # tailnet
+  # - fd7a:115c:a1e0::/48  # tailnet IPv6
+
+# Hostname patterns (fnmatch globs) you own. Used for network_scan + web jobs.
+hostnames:
+  # - "*.lan"
+  # - "pi.tail-scale.ts.net"
+  # - "router.lan"
+
+# Web origins (scheme://host[:port]) you own. Used for web_vuln jobs.
+web_origins:
+  # - "https://router.lan"
+  # - "http://192.168.1.10:8080"
+
+# SSIDs you own/operate. Used for wifi_scan jobs.
+# Use "*" to allow passive scans without an SSID filter (covers all SSIDs).
+wifi_ssids:
+  # - "MyHomeWifi"
+  # - "MyHomeWifi-IoT"
+
+# Firmware sources. Local-path globs and/or URL prefixes.
+firmware_sources:
+  # - "/home/peter/firmware/*"
+  # - "https://downloads.example.com/myrouter/"
+
+# Safety toggles. Leave true unless you know what you're doing.
+forbid_active_wifi: true
+forbid_destructive: true

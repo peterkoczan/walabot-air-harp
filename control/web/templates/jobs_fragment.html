@@ -1,0 +1,25 @@
+{% if not jobs %}
+  <p class="empty">no jobs yet — submit one via the API.</p>
+{% else %}
+<table class="grid">
+  <thead>
+    <tr>
+      <th>created</th><th>kind</th><th>status</th><th>target / spec</th>
+      <th>worker</th><th>scope</th><th>id</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for j in jobs %}
+    <tr class="status-{{ j.status.value }}">
+      <td>{{ j.created_at.strftime('%H:%M:%S') }}</td>
+      <td>{{ j.kind.value }}</td>
+      <td>{{ j.status.value }}</td>
+      <td class="spec">{{ j.spec.get('target') or j.spec.get('source') or j.spec.get('ssid_filter') or j.spec.get('prompt', '')[:80] }}</td>
+      <td>{{ j.worker_id or '—' }}</td>
+      <td>{{ j.scope_match or '—' }}</td>
+      <td><code>{{ j.id[:8] }}</code></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
