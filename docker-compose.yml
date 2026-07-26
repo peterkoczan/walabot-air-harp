@@ -1,0 +1,13 @@
+services:
+  solar-charge-relay:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/solar-charge-relay.db
+      SITES_FILE: /app/sites.yaml
+    volumes:
+      - ./data:/app/data
+      - ./sites.yaml:/app/sites.yaml:ro
+    ports:
+      - "3000:3000"
