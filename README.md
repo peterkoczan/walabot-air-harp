@@ -1,16 +1,28 @@
 # solar-charge-relay
 
-Self-hosted integration relay that aggregates multiple sunshine/irradiance
-forecasts into a single **expected-PV-output signal per site**, computes an EV
-**charging plan that maximises solar self-consumption**, and submits/executes
-that plan through the **[Enode API](https://developers.enode.com)** (sandbox
-first). Runs in Docker on a small Linux host. No cloud dependencies.
+A **sunshine-prediction integration and aggregation engine, proposed for
+handover to [Enode](https://developers.enode.com)**: it merges multiple
+irradiance/PV forecast sources into a single calibrated
+**expected-PV-output signal per location** that a prediction engine can use
+to optimise power output — adjusting EV charging and other consumption — at
+specific sites. The signal is served over HTTP (`/forecast`,
+`/forecast/adhoc`) and as a plain TypeScript library; a complete **reference
+execution loop** (solar-surplus charge optimizer + Enode sandbox executor
+with hard safety rails) proves the signal closes the loop end-to-end.
+Built without access to Enode's internals — every internal touchpoint is an
+explicit swap-out interface. **Start with
+[docs/HANDOVER.md](docs/HANDOVER.md)** for the integration patterns.
+
+Runs in Docker on a small Linux host. No cloud dependencies.
 
 ```
-forecast providers ──▶ ensemble ──▶ optimizer ──▶ executor ──▶ Enode
- open-meteo (N models)   weighted     solar-surplus   plan | schedule |
- forecast.solar          mean +       greedy + price  direct | simulate
- solcast (optional)      spread       top-up          (DRY_RUN default)
+forecast providers ──▶ ensemble ─┬─▶ /forecast API   ◀── prediction engines
+ open-meteo (N models)   weighted │    (per site or ad-hoc location)
+ forecast.solar          mean +   │
+ solcast (optional)      spread   └─▶ optimizer ──▶ executor ──▶ Enode API
+                                       solar-surplus   plan | schedule |    (reference
+                                       greedy + price  direct | simulate    adapter,
+                                       top-up          (DRY_RUN default)    sandbox)
 ```
 
 > ⚠️ **Before first real use** read [docs/DECISIONS.md](docs/DECISIONS.md) and
@@ -150,13 +162,20 @@ sites:
 |---|---|
 | `GET /healthz` | liveness |
 | `GET /status` | mode, dryRun, per-site plan summary, provider health, device flags, parked plans |
+| `GET /forecast?site=home[&horizonHours=24]` | **the aggregated expected-PV signal** for a configured site (15-min slots: kW, confidence, spread, sources) |
+| `GET /forecast/adhoc?lat=..&lon=..[&tiltDeg][&azimuth][&kwp]…` | the same signal for **any location** — with `kwp` omitted it's a normalised per-kWp signal |
 | `GET /plan?site=home` | latest persisted plan |
 | `POST /plan {"site":"home"}` | recompute now |
 | `POST /webhooks/enode` | optional (`WEBHOOKS_ENABLED=true`): signature-checked; `user:vehicle:updated` plug-in events trigger an immediate re-plan |
 
+The two `/forecast` routes are the **prediction integration surface** — see
+[docs/HANDOVER.md](docs/HANDOVER.md) for payload semantics, the library-embed
+pattern, and the swap-out points for running inside Enode.
+
 ## CLI
 
 ```bash
+node dist/cli.js forecast --site home [--hours 36] [--json]   # the aggregated signal only
 node dist/cli.js plan --site home [--json]
 node dist/cli.js run
 node dist/cli.js simulate --scenario scenario.yaml [--json]

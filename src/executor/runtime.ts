@@ -10,7 +10,13 @@ import { FixedProfilePriceProvider } from '../prices/fixedProfile.js';
 import { TokenManager } from '../enode/auth.js';
 import { EnodeClient } from '../enode/client.js';
 import { buildServer } from '../server/app.js';
-import { planOnce, vehicleStateFromEnode } from './planner.js';
+import {
+  computeForecast,
+  planOnce,
+  serializeForecast,
+  vehicleStateFromEnode,
+  type ForecastPayload,
+} from './planner.js';
 import { reconcileOnce } from './direct.js';
 import { syncSchedule } from './scheduleMode.js';
 import { SimulatedVehicle, SyntheticClearSkyProvider } from './simulate.js';
@@ -176,6 +182,41 @@ export class Runtime {
     return res.plan;
   }
 
+  /** Aggregated expected-PV signal for a configured site (persisted for backtest). */
+  async forecastSite(siteName: string, horizonHours?: number): Promise<ForecastPayload> {
+    const state = this.states.get(siteName);
+    if (!state) throw new Error(`unknown site: ${siteName}`);
+    const hours = horizonHours ?? this.env.HORIZON_HOURS;
+    const result = await computeForecast({
+      env: this.env,
+      site: state.site,
+      providers: this.providers,
+      store: this.store,
+      log: this.log,
+      clock: this.clock,
+      fetchImpl: this.fetchImpl,
+      horizonHours: hours,
+    });
+    return serializeForecast(state.site, hours, this.clock(), result);
+  }
+
+  /** Aggregated expected-PV signal for an arbitrary location (not persisted). */
+  async forecastAdhoc(site: SiteConfig, horizonHours?: number): Promise<ForecastPayload> {
+    const hours = horizonHours ?? this.env.HORIZON_HOURS;
+    const result = await computeForecast({
+      env: this.env,
+      site,
+      providers: this.providers,
+      store: this.store,
+      log: this.log,
+      clock: this.clock,
+      fetchImpl: this.fetchImpl,
+      horizonHours: hours,
+      persist: false,
+    });
+    return serializeForecast(site, hours, this.clock(), result);
+  }
+
   async reconcileSite(siteName: string): Promise<void> {
     if (this.env.EXECUTION_MODE !== 'direct' || !this.client) return;
     const state = this.states.get(siteName);
@@ -252,6 +293,8 @@ export class Runtime {
       sites: [...this.states.values()].map((s) => s.site),
       getStatus: () => this.status(),
       replan: (siteName) => this.replanSite(siteName),
+      forecast: (siteName, horizonHours) => this.forecastSite(siteName, horizonHours),
+      forecastAdhoc: (site, horizonHours) => this.forecastAdhoc(site, horizonHours),
       onEnodeEvents: (events) => this.handleEnodeEvents(events),
     });
     await this.server.listen({ host: this.env.HOST, port: this.env.PORT });

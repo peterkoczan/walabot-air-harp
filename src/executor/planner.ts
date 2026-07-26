@@ -9,7 +9,7 @@ import { buildEnsemble, type EnsembleResult } from '../ensemble/ensemble.js';
 import { applySatelliteNowcast } from '../ensemble/nowcast.js';
 import { computePlan } from '../optimizer/optimizer.js';
 import { nextLocalTime } from '../util/localTime.js';
-import { slotGrid, type ChargePlan, type Slot, type VehicleState } from '../types.js';
+import { round3, slotGrid, type ChargePlan, type Slot, type VehicleState } from '../types.js';
 import type { EnodeVehicle } from '../enode/client.js';
 
 /** Normalise an Enode vehicle payload into the relay's VehicleState. */
@@ -22,6 +22,133 @@ export function vehicleStateFromEnode(v: EnodeVehicle, fallbackCapacityKwh: numb
     isPluggedIn: cs.isPluggedIn ?? false,
     isCharging: cs.isCharging ?? false,
     powerDeliveryState: cs.powerDeliveryState ?? 'UNKNOWN',
+  };
+}
+
+export interface ForecastDeps {
+  env: AppEnv;
+  site: SiteConfig;
+  providers: ForecastProvider[];
+  store: Store;
+  log: Logger;
+  clock: Clock;
+  fetchImpl: typeof fetch;
+  /** Overrides env.HORIZON_HOURS for this computation. */
+  horizonHours?: number;
+  /** false → skip persistence (ad-hoc lookups don't pollute skill/backtest data). */
+  persist?: boolean;
+}
+
+/**
+ * The core prediction-aggregation step and the primary integration surface:
+ * fetch all providers (failures tolerated), optionally persist their series
+ * for backtesting, build the weighted ensemble, and apply the nowcast
+ * corrector. Consumers that only want the expected-PV signal (e.g. an
+ * external prediction engine) call this — or GET /forecast — without any of
+ * the EV/optimizer machinery.
+ */
+export async function computeForecast(deps: ForecastDeps): Promise<EnsembleResult> {
+  const nowMs = deps.clock();
+  const horizonHours = deps.horizonHours ?? deps.env.HORIZON_HOURS;
+  const persist = deps.persist !== false;
+  const grid = slotGrid(nowMs, horizonHours);
+  const ctx: ProviderContext = { fetchImpl: deps.fetchImpl, log: deps.log, clock: deps.clock };
+
+  const settled = await Promise.allSettled(
+    deps.providers.map((p) => p.fetch(deps.site, horizonHours, ctx)),
+  );
+  const series: Slot[] = [];
+  settled.forEach((r, i) => {
+    const provider = deps.providers[i]!;
+    if (r.status === 'fulfilled') {
+      series.push(...r.value);
+      if (persist) {
+        deps.store.recordProviderHealth(deps.site.name, provider.name, nowMs, null);
+        if (r.value.length > 0) deps.store.saveForecastSeries(deps.site.name, r.value, nowMs);
+      }
+    } else {
+      deps.log.warn(
+        { site: deps.site.name, provider: provider.name, err: String(r.reason) },
+        'forecast provider failed; continuing with the rest',
+      );
+      if (persist) deps.store.recordProviderHealth(deps.site.name, provider.name, nowMs, String(r.reason));
+    }
+  });
+
+  const weights = deps.store.getSkillWeights(deps.site.name);
+  const ensemble = buildEnsemble(series, grid, {
+    weights,
+    disagreementRatio: deps.env.ENSEMBLE_DISAGREEMENT_RATIO,
+  });
+  for (const w of ensemble.warnings) deps.log.warn({ site: deps.site.name }, w);
+
+  if (deps.env.NOWCAST_ENABLED) {
+    const nowcast = await applySatelliteNowcast(ensemble.slots, deps.site, {
+      baseUrl: deps.env.OPEN_METEO_SATELLITE_BASE_URL,
+      fetchImpl: deps.fetchImpl,
+      log: deps.log,
+      clock: deps.clock,
+      store: deps.store,
+    });
+    ensemble.slots = nowcast.slots;
+    if (nowcast.applied) {
+      ensemble.warnings.push(`satellite nowcast corrector applied (ratio ${nowcast.ratio?.toFixed(2)})`);
+    }
+  }
+  return ensemble;
+}
+
+/** Serialized forecast payload for HTTP/CLI consumers (ISO 8601 times). */
+export interface ForecastPayload {
+  site: string;
+  generatedAt: string;
+  horizonHours: number;
+  location: { lat: number; lon: number };
+  panel: {
+    tiltDeg: number;
+    azimuthDegFromNorth: number;
+    kwp: number;
+    inverterAcLimitKw: number;
+    performanceRatio: number;
+  };
+  slots: Array<{
+    start: string;
+    end: string;
+    expectedPvKw: number;
+    confidence: number;
+    spreadKw: number;
+    sources: string[];
+  }>;
+  warnings: string[];
+}
+
+export function serializeForecast(
+  site: SiteConfig,
+  horizonHours: number,
+  generatedAtMs: number,
+  result: EnsembleResult,
+): ForecastPayload {
+  return {
+    site: site.name,
+    generatedAt: new Date(generatedAtMs).toISOString(),
+    horizonHours,
+    location: site.forecastLocation,
+    panel: {
+      tiltDeg: site.tiltDeg,
+      azimuthDegFromNorth: site.azimuthDegFromNorth,
+      kwp: site.kwp,
+      inverterAcLimitKw: site.inverterAcLimitKwEffective,
+      performanceRatio: site.performanceRatio,
+    },
+    slots: result.slots.map((s) => ({
+      start: new Date(s.start).toISOString(),
+      end: new Date(s.end).toISOString(),
+      expectedPvKw: round3(s.expectedPvKw),
+      confidence: round3(s.confidence),
+      spreadKw: round3(s.spreadKw),
+      sources: s.sources,
+    })),
+    warnings: result.warnings,
   };
 }
 
@@ -45,55 +172,13 @@ export interface PlanOnceResult {
 }
 
 /**
- * One full planning cycle: fetch all providers (failures tolerated), persist
- * their series for later backtesting, build the ensemble, price the horizon,
- * and compute the charge plan.
+ * One full planning cycle: the aggregated forecast (computeForecast) plus
+ * prices, EV state and the charge-plan optimizer.
  */
 export async function planOnce(deps: PlanOnceDeps): Promise<PlanOnceResult> {
   const nowMs = deps.clock();
-  const grid = slotGrid(nowMs, deps.env.HORIZON_HOURS);
-  const ctx: ProviderContext = { fetchImpl: deps.fetchImpl, log: deps.log, clock: deps.clock };
-
-  const settled = await Promise.allSettled(
-    deps.providers.map((p) => p.fetch(deps.site, deps.env.HORIZON_HOURS, ctx)),
-  );
-  const series: Slot[] = [];
-  settled.forEach((r, i) => {
-    const provider = deps.providers[i]!;
-    if (r.status === 'fulfilled') {
-      series.push(...r.value);
-      deps.store.recordProviderHealth(deps.site.name, provider.name, nowMs, null);
-      if (r.value.length > 0) deps.store.saveForecastSeries(deps.site.name, r.value, nowMs);
-    } else {
-      deps.log.warn(
-        { site: deps.site.name, provider: provider.name, err: String(r.reason) },
-        'forecast provider failed; continuing with the rest',
-      );
-      deps.store.recordProviderHealth(deps.site.name, provider.name, nowMs, String(r.reason));
-    }
-  });
-
-  const weights = deps.store.getSkillWeights(deps.site.name);
-  const ensemble = buildEnsemble(series, grid, {
-    weights,
-    disagreementRatio: deps.env.ENSEMBLE_DISAGREEMENT_RATIO,
-  });
-  for (const w of ensemble.warnings) deps.log.warn({ site: deps.site.name }, w);
-
-  let forecastSlots = ensemble.slots;
-  if (deps.env.NOWCAST_ENABLED) {
-    const nowcast = await applySatelliteNowcast(forecastSlots, deps.site, {
-      baseUrl: deps.env.OPEN_METEO_SATELLITE_BASE_URL,
-      fetchImpl: deps.fetchImpl,
-      log: deps.log,
-      clock: deps.clock,
-      store: deps.store,
-    });
-    forecastSlots = nowcast.slots;
-    if (nowcast.applied) {
-      ensemble.warnings.push(`satellite nowcast corrector applied (ratio ${nowcast.ratio?.toFixed(2)})`);
-    }
-  }
+  const ensemble = await computeForecast(deps);
+  const forecastSlots = ensemble.slots;
 
   const prices = await deps.priceProvider.getPrices(nowMs, deps.env.HORIZON_HOURS, deps.site);
   const readyByMs = nextLocalTime(deps.site.timezone, deps.site.ev.readyBy, nowMs);

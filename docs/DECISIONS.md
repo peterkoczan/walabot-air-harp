@@ -1,8 +1,13 @@
 # DECISIONS
 
-Build date: 2026-07-26. This file records the externally-derived facts the
-relay depends on, their verification status, and the deliberate design
-decisions. **The build environment had no outbound network access to
+Build date: 2026-07-26. Positioning: this project is a **proposed
+sunshine-prediction integration for handover to Enode** (see
+[HANDOVER.md](HANDOVER.md)) — the aggregation engine and its `/forecast`
+surface are the core asset; the Enode-API executor is a reference adapter
+built against their *public* sandbox, since no access to Enode's internal
+code or systems was available. This file records the externally-derived
+facts the relay depends on, their verification status, and the deliberate
+design decisions. **The build environment had no outbound network access to
 developers.enode.com, open-meteo.com or forecast.solar** (all egress except
 GitHub/npm was blocked by policy), so several facts are marked
 **ASSUMED-UNVERIFIED**: they follow the documented behaviour the service was

@@ -9,7 +9,12 @@ import { buildProviders } from './providers/index.js';
 import { FixedProfilePriceProvider } from './prices/fixedProfile.js';
 import { TokenManager } from './enode/auth.js';
 import { EnodeClient } from './enode/client.js';
-import { planOnce, vehicleStateFromEnode } from './executor/planner.js';
+import {
+  computeForecast,
+  planOnce,
+  serializeForecast,
+  vehicleStateFromEnode,
+} from './executor/planner.js';
 import { renderPlanTable } from './executor/printer.js';
 import { Runtime } from './executor/runtime.js';
 import { loadScenario, runSimulation } from './executor/simulate.js';
@@ -19,6 +24,8 @@ import type { VehicleState } from './types.js';
 const USAGE = `solar-charge-relay
 
 Usage:
+  node dist/cli.js forecast [--site NAME] [--hours N] [--json]
+                                                       aggregated expected-PV signal only
   node dist/cli.js plan     [--site NAME] [--json]     compute and print a charge plan
   node dist/cli.js run                                 start the service (HTTP + loops)
   node dist/cli.js simulate [--scenario FILE] [--json] offline run with a synthetic vehicle
@@ -29,6 +36,8 @@ Configuration comes from .env (see .env.example) and sites.yaml.`;
 async function main(): Promise<void> {
   const [, , command, ...rest] = process.argv;
   switch (command) {
+    case 'forecast':
+      return cmdForecast(rest);
     case 'plan':
       return cmdPlan(rest);
     case 'run':
@@ -53,6 +62,52 @@ function pickSite(sites: SiteConfig[], name?: string): SiteConfig {
   const site = sites.find((s) => s.name === name);
   if (!site) throw new Error(`unknown site "${name}" (known: ${sites.map((s) => s.name).join(', ')})`);
   return site;
+}
+
+async function cmdForecast(argv: string[]): Promise<void> {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      site: { type: 'string' },
+      hours: { type: 'string' },
+      json: { type: 'boolean', default: false },
+    },
+  });
+  const env = loadEnv();
+  const log = createLogger(values.json ? 'error' : env.LOG_LEVEL);
+  const sites = loadSites(env.SITES_FILE);
+  const site = pickSite(sites, values.site);
+  const hours = values.hours ? Math.min(Math.max(Number(values.hours) || env.HORIZON_HOURS, 1), 72) : env.HORIZON_HOURS;
+  const store = new Store(env.DATABASE_PATH);
+  try {
+    const result = await computeForecast({
+      env,
+      site,
+      providers: buildProviders(env),
+      store,
+      log,
+      clock: systemClock,
+      fetchImpl: fetch,
+      horizonHours: hours,
+    });
+    const payload = serializeForecast(site, hours, Date.now(), result);
+    if (values.json) {
+      console.log(JSON.stringify(payload, null, 2));
+      return;
+    }
+    console.log(`Expected PV output for site "${site.name}" (${hours} h, 15-min slots)`);
+    console.log(`  panels at ${payload.location.lat},${payload.location.lon} — ${site.kwp} kWp, tilt ${site.tiltDeg}°`);
+    for (const w of payload.warnings) console.log(`  ! ${w}`);
+    const active = payload.slots.filter((s) => s.expectedPvKw > 0.05);
+    console.log(`  ${payload.slots.length} slots total, ${active.length} with production > 0.05 kW:`);
+    for (const s of active) {
+      console.log(
+        `  ${s.start}  ${s.expectedPvKw.toFixed(2).padStart(5)} kW  conf ${(s.confidence * 100).toFixed(0)}%  spread ${s.spreadKw.toFixed(2)} kW  [${s.sources.length} source(s)]`,
+      );
+    }
+  } finally {
+    store.close();
+  }
 }
 
 async function cmdPlan(argv: string[]): Promise<void> {

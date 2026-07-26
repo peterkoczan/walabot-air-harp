@@ -71,6 +71,49 @@ function materialize(raw: RawSite): SiteConfig {
   };
 }
 
+/**
+ * Ad-hoc site for the /forecast/adhoc integration surface: lets a consumer
+ * (e.g. Enode's prediction engine) request the aggregated PV signal for an
+ * arbitrary location without configuring it in sites.yaml. Coercions accept
+ * query-string values. With kwp omitted (default 1) the returned signal is
+ * effectively normalised kW per kWp installed.
+ */
+const adhocSiteSchema = z.object({
+  lat: z.coerce.number().min(-90).max(90),
+  lon: z.coerce.number().min(-180).max(180),
+  tiltDeg: z.coerce.number().min(0).max(90).default(35),
+  azimuth: z.union([z.coerce.number(), z.string()]).default('south'),
+  kwp: z.coerce.number().positive().max(100_000).default(1),
+  inverterAcLimitKw: z.coerce.number().positive().optional(),
+  performanceRatio: z.coerce.number().min(0.3).max(1).default(0.85),
+  timezone: z.string().default('Europe/Amsterdam'),
+});
+
+export function adhocSite(input: unknown): SiteConfig {
+  const p = adhocSiteSchema.parse(input);
+  return materialize({
+    name: `adhoc:${p.lat},${p.lon}`,
+    lat: p.lat,
+    lon: p.lon,
+    timezone: p.timezone,
+    tiltDeg: p.tiltDeg,
+    azimuth: p.azimuth,
+    kwp: p.kwp,
+    inverterAcLimitKw: p.inverterAcLimitKw,
+    performanceRatio: p.performanceRatio,
+    baselineLoadKw: new Array(24).fill(0) as number[],
+    enode: { userId: 'adhoc', vehicleId: null },
+    ev: {
+      targetSocPct: 80,
+      minSocFloorPct: 30,
+      readyBy: '07:00',
+      maxChargeKw: 3.7,
+      chargeEfficiency: 0.9,
+      assumedBatteryCapacityKwh: 45,
+    },
+  });
+}
+
 export function parseSites(yamlText: string): SiteConfig[] {
   const parsed = sitesFileSchema.parse(parse(yamlText));
   const names = new Set<string>();
