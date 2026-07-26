@@ -1,0 +1,27 @@
+{
+  "id": "vehicle-1",
+  "userId": "peter",
+  "vendor": "TESLA",
+  "isReachable": true,
+  "lastSeen": "2026-07-21T05:59:00.000Z",
+  "chargeState": {
+    "batteryLevel": 42,
+    "batteryCapacity": 45,
+    "isPluggedIn": true,
+    "isCharging": false,
+    "powerDeliveryState": "PLUGGED_IN:STOPPED",
+    "chargeRate": 0,
+    "chargeLimit": 90,
+    "range": 180
+  },
+  "information": {
+    "brand": "Tesla",
+    "model": "Model 3",
+    "year": 2023
+  },
+  "capabilities": {
+    "charging": {
+      "isCapable": true
+    }
+  }
+}

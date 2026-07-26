@@ -7,7 +7,7 @@ describe('Enode token cache (required test 9)', () => {
     let now = 1_000_000;
     let calls = 0;
     let lastAuthHeader = '';
-    const fetchImpl = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+    const fetchImpl = (async (_url: Parameters<typeof fetch>[0], init?: RequestInit) => {
       calls++;
       lastAuthHeader = String((init?.headers as Record<string, string>)?.['authorization'] ?? '');
       return jsonResponse({ access_token: `tok-${calls}`, expires_in: 3599 });

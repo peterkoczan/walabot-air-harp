@@ -287,6 +287,16 @@ export class Store {
     return out;
   }
 
+  /** Mean forecast PV (across providers) for slots inside a time window. */
+  forecastMeanForWindow(site: string, fromMs: number, toMs: number): number | null {
+    const row = this.db
+      .prepare(
+        `SELECT AVG(pv_kw) AS mean FROM forecasts WHERE site = ? AND slot_start >= ? AND slot_end <= ?`,
+      )
+      .get(site, fromMs, toMs) as { mean: number | null } | undefined;
+    return row?.mean ?? null;
+  }
+
   /** Forecast vs. actual per provider (mean absolute error) since a timestamp. */
   forecastAccuracy(site: string, sinceMs: number): AccuracyRow[] {
     return this.db

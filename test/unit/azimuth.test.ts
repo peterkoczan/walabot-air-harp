@@ -35,7 +35,7 @@ describe('azimuth convention guard (required test 2)', () => {
   // encodes due-south as azimuth=0 (the documented convention). If the
   // mapping in src/config/azimuth.ts ever flips (e.g. to 0=north), the
   // request would carry ±180 and this test fails loudly.
-  const clearSkyFetch = (async (url: RequestInfo | URL) => {
+  const clearSkyFetch = (async (url: Parameters<typeof fetch>[0]) => {
     const u = new URL(String(url));
     const az = Number(u.searchParams.get('azimuth'));
     const peak = az === 0 ? 1000 : 100;
@@ -71,7 +71,7 @@ describe('azimuth convention guard (required test 2)', () => {
 
   it('forecast.solar path encodes south as 0 and east as −90', async () => {
     let requested = '';
-    const capture = (async (url: RequestInfo | URL) => {
+    const capture = (async (url: Parameters<typeof fetch>[0]) => {
       requested = String(url);
       return jsonResponse({ result: { watts: {} }, message: {} });
     }) as typeof fetch;
@@ -91,7 +91,7 @@ describe('azimuth convention guard (required test 2)', () => {
       forecastLocation: { lat: 51.5, lon: 4.25 },
     });
     let openMeteoUrl = '';
-    const omCapture = (async (url: RequestInfo | URL) => {
+    const omCapture = (async (url: Parameters<typeof fetch>[0]) => {
       openMeteoUrl = String(url);
       return jsonResponse({ hourly: { time: [], global_tilted_irradiance: [] } });
     }) as typeof fetch;
@@ -101,7 +101,7 @@ describe('azimuth convention guard (required test 2)', () => {
     expect(openMeteoUrl).toContain('longitude=4.25');
 
     let fsUrl = '';
-    const fsCapture = (async (url: RequestInfo | URL) => {
+    const fsCapture = (async (url: Parameters<typeof fetch>[0]) => {
       fsUrl = String(url);
       return jsonResponse({ result: { watts: {} }, message: {} });
     }) as typeof fetch;

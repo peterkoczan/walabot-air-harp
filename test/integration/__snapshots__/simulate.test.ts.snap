@@ -1,0 +1,271 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`full cycle in simulate mode (required test 13) > recorded fixtures in → deterministic plan out (snapshot) > sunny-day-plan 1`] = `
+{
+  "createdAt": "2026-07-21T06:00:00.000Z",
+  "currentSocPct": 42,
+  "deferred": false,
+  "meetsDeadline": true,
+  "needKwh": 19,
+  "readyBy": "2026-07-22T05:00:00.000Z",
+  "site": "home",
+  "slots": [
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 0.383,
+      "end": "2026-07-21T08:00:00.000Z",
+      "kw": 1.533,
+      "source": "solar",
+      "start": "2026-07-21T07:45:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 0.832,
+      "end": "2026-07-21T08:15:00.000Z",
+      "kw": 1.795,
+      "source": "solar",
+      "start": "2026-07-21T08:00:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 1.349,
+      "end": "2026-07-21T08:30:00.000Z",
+      "kw": 2.069,
+      "source": "solar",
+      "start": "2026-07-21T08:15:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 1.932,
+      "end": "2026-07-21T08:45:00.000Z",
+      "kw": 2.332,
+      "source": "solar",
+      "start": "2026-07-21T08:30:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 2.578,
+      "end": "2026-07-21T09:00:00.000Z",
+      "kw": 2.584,
+      "source": "solar",
+      "start": "2026-07-21T08:45:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 3.287,
+      "end": "2026-07-21T09:15:00.000Z",
+      "kw": 2.836,
+      "source": "solar",
+      "start": "2026-07-21T09:00:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 4.06,
+      "end": "2026-07-21T09:30:00.000Z",
+      "kw": 3.089,
+      "source": "solar",
+      "start": "2026-07-21T09:15:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 4.883,
+      "end": "2026-07-21T09:45:00.000Z",
+      "kw": 3.294,
+      "source": "solar",
+      "start": "2026-07-21T09:30:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 5.746,
+      "end": "2026-07-21T10:00:00.000Z",
+      "kw": 3.451,
+      "source": "solar",
+      "start": "2026-07-21T09:45:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 6.619,
+      "end": "2026-07-21T10:15:00.000Z",
+      "kw": 3.492,
+      "source": "solar",
+      "start": "2026-07-21T10:00:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 7.523,
+      "end": "2026-07-21T10:30:00.000Z",
+      "kw": 3.617,
+      "source": "solar",
+      "start": "2026-07-21T10:15:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 8.442,
+      "end": "2026-07-21T10:45:00.000Z",
+      "kw": 3.676,
+      "source": "solar",
+      "start": "2026-07-21T10:30:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 9.36,
+      "end": "2026-07-21T11:00:00.000Z",
+      "kw": 3.671,
+      "source": "solar",
+      "start": "2026-07-21T10:45:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 10.285,
+      "end": "2026-07-21T11:15:00.000Z",
+      "kw": 3.7,
+      "source": "solar",
+      "start": "2026-07-21T11:00:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 11.203,
+      "end": "2026-07-21T11:30:00.000Z",
+      "kw": 3.671,
+      "source": "solar",
+      "start": "2026-07-21T11:15:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 12.093,
+      "end": "2026-07-21T11:45:00.000Z",
+      "kw": 3.558,
+      "source": "solar",
+      "start": "2026-07-21T11:30:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 12.942,
+      "end": "2026-07-21T12:00:00.000Z",
+      "kw": 3.397,
+      "source": "solar",
+      "start": "2026-07-21T11:45:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 13.744,
+      "end": "2026-07-21T12:15:00.000Z",
+      "kw": 3.207,
+      "source": "solar",
+      "start": "2026-07-21T12:00:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 14.49,
+      "end": "2026-07-21T12:30:00.000Z",
+      "kw": 2.986,
+      "source": "solar",
+      "start": "2026-07-21T12:15:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 15.179,
+      "end": "2026-07-21T12:45:00.000Z",
+      "kw": 2.754,
+      "source": "solar",
+      "start": "2026-07-21T12:30:00.000Z",
+    },
+    {
+      "confidence": 0.426,
+      "cumulativeKwh": 15.806,
+      "end": "2026-07-21T13:00:00.000Z",
+      "kw": 2.511,
+      "source": "solar",
+      "start": "2026-07-21T12:45:00.000Z",
+    },
+    {
+      "confidence": 0.426,
+      "cumulativeKwh": 16.369,
+      "end": "2026-07-21T13:15:00.000Z",
+      "kw": 2.251,
+      "source": "solar",
+      "start": "2026-07-21T13:00:00.000Z",
+    },
+    {
+      "confidence": 0.426,
+      "cumulativeKwh": 16.863,
+      "end": "2026-07-21T13:30:00.000Z",
+      "kw": 1.975,
+      "source": "solar",
+      "start": "2026-07-21T13:15:00.000Z",
+    },
+    {
+      "confidence": 0.426,
+      "cumulativeKwh": 17.292,
+      "end": "2026-07-21T13:45:00.000Z",
+      "kw": 1.719,
+      "source": "solar",
+      "start": "2026-07-21T13:30:00.000Z",
+    },
+    {
+      "confidence": 0.426,
+      "cumulativeKwh": 17.663,
+      "end": "2026-07-21T14:00:00.000Z",
+      "kw": 1.484,
+      "source": "solar",
+      "start": "2026-07-21T13:45:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 18.588,
+      "end": "2026-07-22T00:15:00.000Z",
+      "kw": 3.7,
+      "source": "grid",
+      "start": "2026-07-22T00:00:00.000Z",
+    },
+    {
+      "confidence": 0.852,
+      "cumulativeKwh": 19,
+      "end": "2026-07-22T00:30:00.000Z",
+      "kw": 1.647,
+      "source": "grid",
+      "start": "2026-07-22T00:15:00.000Z",
+    },
+  ],
+  "targetSocPct": 80,
+  "warnings": [
+    "provider disagreement above ratio 0.5 in 54 slot(s); confidence lowered",
+  ],
+}
+`;
+
+exports[`full cycle in simulate mode (required test 13) > recorded fixtures in → deterministic plan out (snapshot) > sunny-day-plan-table 1`] = `
+"Charge plan for site "home"
+  need: 19 kWh (SoC 42% → 80%)
+  ready by: 07-22 07:00 Europe/Amsterdam — deadline met
+  ! provider disagreement above ratio 0.5 in 54 slot(s); confidence lowered
+  slot (local)       source  kW    cum kWh  conf
+  ----------------------------------------------
+  07-21 09:45–10:00  solar   1.53  0.38     85% 
+  07-21 10:00–10:15  solar   1.79  0.83     85% 
+  07-21 10:15–10:30  solar   2.07  1.35     85% 
+  07-21 10:30–10:45  solar   2.33  1.93     85% 
+  07-21 10:45–11:00  solar   2.58  2.58     85% 
+  07-21 11:00–11:15  solar   2.84  3.29     85% 
+  07-21 11:15–11:30  solar   3.09  4.06     85% 
+  07-21 11:30–11:45  solar   3.29  4.88     85% 
+  07-21 11:45–12:00  solar   3.45  5.75     85% 
+  07-21 12:00–12:15  solar   3.49  6.62     85% 
+  07-21 12:15–12:30  solar   3.62  7.52     85% 
+  07-21 12:30–12:45  solar   3.68  8.44     85% 
+  07-21 12:45–13:00  solar   3.67  9.36     85% 
+  07-21 13:00–13:15  solar   3.70  10.29    85% 
+  07-21 13:15–13:30  solar   3.67  11.20    85% 
+  07-21 13:30–13:45  solar   3.56  12.09    85% 
+  07-21 13:45–14:00  solar   3.40  12.94    85% 
+  07-21 14:00–14:15  solar   3.21  13.74    85% 
+  07-21 14:15–14:30  solar   2.99  14.49    85% 
+  07-21 14:30–14:45  solar   2.75  15.18    85% 
+  07-21 14:45–15:00  solar   2.51  15.81    43% 
+  07-21 15:00–15:15  solar   2.25  16.37    43% 
+  07-21 15:15–15:30  solar   1.98  16.86    43% 
+  07-21 15:30–15:45  solar   1.72  17.29    43% 
+  07-21 15:45–16:00  solar   1.48  17.66    43% 
+  07-22 02:00–02:15  grid    3.70  18.59    85% 
+  07-22 02:15–02:30  grid    1.65  19.00    85% "
+`;

@@ -6,6 +6,7 @@ import type { Store } from '../store/db.js';
 import type { Logger } from '../util/logger.js';
 import type { Clock } from '../util/clock.js';
 import { buildEnsemble, type EnsembleResult } from '../ensemble/ensemble.js';
+import { applySatelliteNowcast } from '../ensemble/nowcast.js';
 import { computePlan } from '../optimizer/optimizer.js';
 import { nextLocalTime } from '../util/localTime.js';
 import { slotGrid, type ChargePlan, type Slot, type VehicleState } from '../types.js';
@@ -79,6 +80,21 @@ export async function planOnce(deps: PlanOnceDeps): Promise<PlanOnceResult> {
   });
   for (const w of ensemble.warnings) deps.log.warn({ site: deps.site.name }, w);
 
+  let forecastSlots = ensemble.slots;
+  if (deps.env.NOWCAST_ENABLED) {
+    const nowcast = await applySatelliteNowcast(forecastSlots, deps.site, {
+      baseUrl: deps.env.OPEN_METEO_SATELLITE_BASE_URL,
+      fetchImpl: deps.fetchImpl,
+      log: deps.log,
+      clock: deps.clock,
+      store: deps.store,
+    });
+    forecastSlots = nowcast.slots;
+    if (nowcast.applied) {
+      ensemble.warnings.push(`satellite nowcast corrector applied (ratio ${nowcast.ratio?.toFixed(2)})`);
+    }
+  }
+
   const prices = await deps.priceProvider.getPrices(nowMs, deps.env.HORIZON_HOURS, deps.site);
   const readyByMs = nextLocalTime(deps.site.timezone, deps.site.ev.readyBy, nowMs);
 
@@ -87,7 +103,7 @@ export async function planOnce(deps: PlanOnceDeps): Promise<PlanOnceResult> {
     siteName: deps.site.name,
     nowMs,
     readyByMs,
-    slots: ensemble.slots,
+    slots: forecastSlots,
     prices,
     baselineLoadKw: deps.site.baselineLoadKw,
     timezone: deps.site.timezone,

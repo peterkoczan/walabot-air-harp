@@ -1,0 +1,26 @@
+# Site fixture for integration tests. Exercises the optional panelLocation:
+# forecasts must be requested for 52.28/5.162, not the site coordinates.
+sites:
+  - name: home
+    lat: 52.2734
+    lon: 5.1606
+    panelLocation:
+      lat: 52.28
+      lon: 5.162
+    timezone: Europe/Amsterdam
+    tiltDeg: 35
+    azimuth: south
+    kwp: 5.4
+    inverterAcLimitKw: 5.0
+    performanceRatio: 0.85
+    baselineLoadKw: [0.3,0.3,0.3,0.3,0.3,0.4,0.6,0.8,0.5,0.4,0.4,0.4,0.5,0.4,0.4,0.4,0.5,0.8,1.0,0.9,0.7,0.5,0.4,0.3]
+    enode:
+      userId: peter
+      vehicleId: null
+    ev:
+      targetSocPct: 80
+      minSocFloorPct: 30
+      readyBy: "07:00"
+      maxChargeKw: 3.7
+      chargeEfficiency: 0.90
+      assumedBatteryCapacityKwh: 45

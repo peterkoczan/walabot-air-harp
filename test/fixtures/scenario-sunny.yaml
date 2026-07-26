@@ -1,0 +1,13 @@
+# Scenario for the full-cycle simulate integration test: recorded provider
+# fixtures in → deterministic plan out.
+name: fixtures-sunny-day
+site: home
+startAt: "2026-07-21T06:00:00Z"
+hours: 26
+syntheticPv: false
+vehicle:
+  batteryCapacityKwh: 45
+  initialSocPct: 42
+  maxChargeKw: 3.7
+  pluggedIn: true
+events: []
