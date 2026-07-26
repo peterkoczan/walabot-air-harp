@@ -1,0 +1,25 @@
+# Scenario file for EXECUTION_MODE=simulate / `cli simulate`.
+# The synthetic vehicle replaces all Enode calls, so the whole pipeline runs
+# offline. With syntheticPv: true no forecast HTTP calls are made either — a
+# deterministic clear-sky bell curve is generated from the site parameters.
+name: sunny-tuesday
+site: home
+# ISO timestamp the simulation starts at (UTC).
+startAt: "2026-07-21T06:00:00Z"
+# How many hours to simulate.
+hours: 26
+# Generate a deterministic clear-sky PV curve instead of calling providers.
+syntheticPv: true
+# Cloud factor 0..1 applied to the synthetic curve (1 = clear sky).
+cloudFactor: 1.0
+vehicle:
+  batteryCapacityKwh: 45
+  initialSocPct: 42
+  maxChargeKw: 3.7
+  pluggedIn: true
+# Timed events (minutes after startAt).
+events:
+  - atMinutes: 60
+    pluggedIn: true
+  # - atMinutes: 540
+  #   pluggedIn: false

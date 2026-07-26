@@ -1,0 +1,40 @@
+# solar-charge-relay site definitions. Copy to sites.yaml and adjust.
+sites:
+  - name: home
+    # Site location (household / grid connection point). Used as the forecast
+    # location unless panelLocation is set below.
+    lat: 52.2734        # example: Bussum town centre — replace with roof coords
+    lon: 5.1606
+    # OPTIONAL: location of the solar panels themselves, when they are not at
+    # the site coordinates (e.g. panels on a barn, garage or nearby field).
+    # All irradiance/PV forecasts are requested for this location when present;
+    # everything else (baseline load, EV, tariffs) stays tied to the site.
+    # panelLocation:
+    #   lat: 52.2741
+    #   lon: 5.1622
+    timezone: Europe/Amsterdam
+    tiltDeg: 35
+    azimuth: south      # compass word or degrees clockwise from north (180 = south);
+                        # translated per-provider to their native convention
+    kwp: 5.4
+    inverterAcLimitKw: 5.0
+    performanceRatio: 0.85
+    baselineLoadKw: [0.3,0.3,0.3,0.3,0.3,0.4,0.6,0.8,0.5,0.4,0.4,0.4,0.5,0.4,0.4,0.4,0.5,0.8,1.0,0.9,0.7,0.5,0.4,0.3]
+    # Optional fixed day-ahead price profile in €/kWh per local hour (24 values).
+    # Used by the v1 fixed-profile PriceProvider; replace with ENTSO-E later.
+    # priceProfileEurKwh: [0.22,0.21,0.20,0.20,0.20,0.21,0.24,0.28,0.30,0.27,0.24,0.22,0.20,0.19,0.19,0.20,0.23,0.28,0.34,0.36,0.33,0.29,0.26,0.24]
+    # Optional Solcast rooftop resource id (tilt/azimuth/kWp for it are
+    # configured in the Solcast dashboard, not here).
+    # solcastResourceId: aaaa-bbbb-cccc-dddd
+    enode:
+      userId: peter
+      vehicleId: null    # discovered at runtime if null (first vehicle of the user)
+    ev:
+      targetSocPct: 80
+      minSocFloorPct: 30
+      readyBy: "07:00"   # site-local time
+      maxChargeKw: 3.7   # typical PHEV AC limit — confirm against Enode vehicle capabilities
+      chargeEfficiency: 0.90
+      # Used when Enode does not report battery capacity (plan/simulate modes
+      # without credentials).
+      assumedBatteryCapacityKwh: 45

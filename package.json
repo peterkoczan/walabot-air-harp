@@ -1,0 +1,41 @@
+{
+  "name": "solar-charge-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted relay that aggregates sunshine/irradiance forecasts into an expected-PV-output signal per site and computes/executes EV charging plans that maximise solar self-consumption via the Enode API.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js run",
+    "test": "vitest run test/unit",
+    "test:watch": "vitest test/unit",
+    "test:integration": "vitest run test/integration",
+    "test:all": "vitest run",
+    "smoke:sandbox": "tsx scripts/smoke-sandbox.ts",
+    "verify:conventions": "tsx scripts/verify-conventions.ts",
+    "generate:enode-types": "tsx scripts/generate-enode-types.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "fastify": "^5.2.0",
+    "pino": "^9.6.0",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "msw": "^2.7.0",
+    "openapi-typescript": "^7.5.0",
+    "pino-pretty": "^13.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

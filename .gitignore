@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+sites.yaml
+scenario.yaml
+*.log
+.DS_Store
